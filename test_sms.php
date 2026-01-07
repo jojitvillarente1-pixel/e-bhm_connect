@@ -9,7 +9,7 @@
 header('Content-Type: text/html; charset=utf-8');
 
 // Gateway configuration - UPDATE THIS TO MATCH YOUR PHONE'S IP
-$GATEWAY_URL = 'http://192.168.68.200:8080/send-sms';
+$GATEWAY_URL = 'http://10.250.123.103:8080/send-sms';
 
 // Test phone number - UPDATE THIS TO YOUR TEST NUMBER
 $TEST_PHONE = '09123456789';
