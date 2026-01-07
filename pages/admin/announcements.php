@@ -146,6 +146,7 @@ try {
             </button>
         </div>
         <form method="POST" action="<?php echo BASE_URL; ?>?action=save-announcement">
+            <?php echo csrf_input(); ?>
             <div class="modal-body">
                 <div class="form-group">
                     <label class="form-label">Title *</label>
@@ -185,6 +186,15 @@ document.getElementById('addAnnouncementModal').addEventListener('click', functi
 
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeModal();
+});
+
+// Auto-open modal if URL has #new (from dashboard Quick Action)
+window.addEventListener('load', function() {
+    if (window.location.hash === '#new') {
+        openModal();
+        // Remove hash from URL without reloading
+        history.replaceState(null, null, ' ');
+    }
 });
 
 // Delete confirmation - using click handler on delete buttons
