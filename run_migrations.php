@@ -22,9 +22,9 @@ echo "==============================================\n\n";
 try {
     $pdo = new PDO("mysql:host=$host;dbname=$db", $user, $pass);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    
+
     echo "✓ Connected to database '$db' successfully.\n\n";
-    
+
     // Run each migration in order (dependencies first)
     $migrations = [
         // Phase 1: Schema migrations (create/alter tables)
@@ -41,26 +41,30 @@ try {
         'migrations/2026-01-06_remove_email_verification.sql',
         'migrations/2026-01-06_fix_sms_queue_columns.sql',
         'migrations/2026-01-07_add_last_login_column.sql',
-        
+        'migrations/2026-01-07_record_changes_table.sql',
+        'migrations/2026-01-08_fix_schema_issues.sql',
+        'migrations/2026-01-08_fix_duplicates_and_constraints.sql',
+
         // Phase 2: Seeders (insert sample data)
         'migrations/2025-12-16_bhw_superadmin_seeder.sql',
         'migrations/2025-12-17_health_records_seeder.sql',
+        'migrations/2026-01-08_sample_health_visits.sql',
     ];
-    
+
     $success = 0;
     $skipped = 0;
     $errors = 0;
-    
+
     foreach ($migrations as $migration) {
         if (!file_exists($migration)) {
             echo "⊘ SKIP: $migration (file not found)\n";
             $skipped++;
             continue;
         }
-        
+
         echo "► Running: $migration\n";
         $sql = file_get_contents($migration);
-        
+
         try {
             // Handle DELIMITER for stored procedures
             if (strpos($sql, 'DELIMITER') !== false) {
@@ -70,16 +74,18 @@ try {
                 $skipped++;
                 continue;
             }
-            
+
             $pdo->exec($sql);
             echo "  ✓ SUCCESS\n";
             $success++;
         } catch (PDOException $e) {
             // Check if error is just about table/column already existing
             $msg = $e->getMessage();
-            if (strpos($msg, 'already exists') !== false || 
+            if (
+                strpos($msg, 'already exists') !== false ||
                 strpos($msg, 'Duplicate') !== false ||
-                strpos($msg, 'UNIQUE constraint') !== false) {
+                strpos($msg, 'UNIQUE constraint') !== false
+            ) {
                 echo "  ⊘ SKIP: Already applied\n";
                 $skipped++;
             } else {
@@ -88,7 +94,7 @@ try {
             }
         }
     }
-    
+
     echo "\n==============================================\n";
     echo "  Migration Summary\n";
     echo "==============================================\n";
@@ -96,7 +102,7 @@ try {
     echo "  ⊘ Skipped: $skipped\n";
     echo "  ✗ Errors:  $errors\n";
     echo "==============================================\n\n";
-    
+
     if ($errors === 0) {
         echo "✓ All migrations completed successfully!\n\n";
         echo "You can now login with:\n";
@@ -105,7 +111,7 @@ try {
     } else {
         echo "⚠ Some migrations had errors. Check the output above.\n";
     }
-    
+
 } catch (PDOException $e) {
     echo "✗ Connection failed: " . $e->getMessage() . "\n";
     echo "\nPlease check:\n";

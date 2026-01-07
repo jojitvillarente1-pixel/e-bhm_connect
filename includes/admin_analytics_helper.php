@@ -48,14 +48,14 @@ if (!function_exists('fetch_dashboard_data')) {
             try {
                 $stmt = $pdo->query('SELECT COUNT(*) FROM medication_inventory');
                 $result['total_inventory'] = (int) $stmt->fetchColumn();
-                
+
                 // Low stock items (below alert threshold or <= 10 if no threshold set)
                 $stmt = $pdo->query('SELECT COUNT(*) FROM medication_inventory WHERE quantity_in_stock <= COALESCE(stock_alert_limit, 10)');
                 $result['low_stock_items'] = (int) $stmt->fetchColumn();
             } catch (Exception $e) {
                 // Table might not exist
             }
-            
+
             // Total announcements
             try {
                 $stmt = $pdo->query('SELECT COUNT(*) FROM announcements');
@@ -63,7 +63,7 @@ if (!function_exists('fetch_dashboard_data')) {
             } catch (Exception $e) {
                 // Table might not exist
             }
-            
+
             // Total programs
             try {
                 $stmt = $pdo->query('SELECT COUNT(*) FROM health_programs');
@@ -85,7 +85,8 @@ if (!function_exists('fetch_dashboard_data')) {
                 foreach ($rows as $r) {
                     $status = isset($r['status']) ? strtolower((string) $r['status']) : '';
                     $cnt = isset($r['count']) ? (int) $r['count'] : 0;
-                    if ($status === '') continue;
+                    if ($status === '')
+                        continue;
                     if (array_key_exists($status, $stats)) {
                         $stats[$status] = $cnt;
                     } else {
@@ -157,7 +158,7 @@ if (!function_exists('get_inventory_chart_data')) {
             'alert_levels' => [],
             'colors' => [],
         ];
-        
+
         try {
             $stmt = $pdo->prepare("
                 SELECT 
@@ -165,20 +166,23 @@ if (!function_exists('get_inventory_chart_data')) {
                     quantity_in_stock,
                     COALESCE(stock_alert_limit, 10) as alert_limit
                 FROM medication_inventory
-                ORDER BY quantity_in_stock ASC
+                WHERE quantity_in_stock > 0
+                ORDER BY 
+                    CASE WHEN quantity_in_stock <= COALESCE(stock_alert_limit, 10) THEN 0 ELSE 1 END,
+                    quantity_in_stock ASC
                 LIMIT ?
             ");
             $stmt->execute([$limit]);
             $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
-            
+
             foreach ($items as $item) {
                 $result['labels'][] = $item['item_name'];
-                $result['quantities'][] = (int)$item['quantity_in_stock'];
-                $result['alert_levels'][] = (int)$item['alert_limit'];
-                
+                $result['quantities'][] = (int) $item['quantity_in_stock'];
+                $result['alert_levels'][] = (int) $item['alert_limit'];
+
                 // Color based on stock level
-                $qty = (int)$item['quantity_in_stock'];
-                $alert = (int)$item['alert_limit'];
+                $qty = (int) $item['quantity_in_stock'];
+                $alert = (int) $item['alert_limit'];
                 if ($qty <= $alert) {
                     $result['colors'][] = 'rgba(239, 68, 68, 0.8)'; // Red - low stock
                 } elseif ($qty <= $alert * 2) {
@@ -190,7 +194,7 @@ if (!function_exists('get_inventory_chart_data')) {
         } catch (Exception $e) {
             error_log('[get_inventory_chart_data] ' . $e->getMessage());
         }
-        
+
         return $result;
     }
 }
@@ -202,7 +206,7 @@ if (!function_exists('get_recent_visits')) {
     function get_recent_visits($pdo, $limit = 10)
     {
         $visits = [];
-        
+
         try {
             $stmt = $pdo->prepare("
                 SELECT 
@@ -225,7 +229,7 @@ if (!function_exists('get_recent_visits')) {
         } catch (Exception $e) {
             error_log('[get_recent_visits] ' . $e->getMessage());
         }
-        
+
         return $visits;
     }
 }
@@ -237,7 +241,7 @@ if (!function_exists('get_recent_audit_logs')) {
     function get_recent_audit_logs($pdo, $limit = 10)
     {
         $logs = [];
-        
+
         try {
             $stmt = $pdo->prepare("
                 SELECT 
@@ -265,7 +269,7 @@ if (!function_exists('get_recent_audit_logs')) {
             // Table might not exist yet
             error_log('[get_recent_audit_logs] ' . $e->getMessage());
         }
-        
+
         return $logs;
     }
 }
@@ -280,7 +284,7 @@ if (!function_exists('get_visits_chart_data')) {
             'labels' => [],
             'counts' => [],
         ];
-        
+
         try {
             $months = [];
             $now = new DateTimeImmutable('now');
@@ -292,7 +296,7 @@ if (!function_exists('get_visits_chart_data')) {
                     'count' => 0,
                 ];
             }
-            
+
             $stmt = $pdo->prepare("
                 SELECT DATE_FORMAT(visit_date, '%Y-%m') AS ym, COUNT(*) AS count
                 FROM health_visits
@@ -302,14 +306,14 @@ if (!function_exists('get_visits_chart_data')) {
             ");
             $stmt->execute();
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-            
+
             foreach ($rows as $r) {
                 $ym = $r['ym'] ?? null;
                 if ($ym !== null && isset($months[$ym])) {
-                    $months[$ym]['count'] = (int)$r['count'];
+                    $months[$ym]['count'] = (int) $r['count'];
                 }
             }
-            
+
             foreach ($months as $data) {
                 $result['labels'][] = $data['label'];
                 $result['counts'][] = $data['count'];
@@ -317,7 +321,7 @@ if (!function_exists('get_visits_chart_data')) {
         } catch (Exception $e) {
             error_log('[get_visits_chart_data] ' . $e->getMessage());
         }
-        
+
         return $result;
     }
 }

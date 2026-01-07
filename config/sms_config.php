@@ -7,8 +7,8 @@
  */
 
 // Get your phone's IP from the Simple SMS Gateway app
-// Example: http://192.168.68.200:8080/send-sms
-define('SMS_GATEWAY_IP', '192.168.68.164:8080');
+// Example: http://192.168.68.164:8080/send-sms
+define('SMS_GATEWAY_IP', '192.168.68.164');
 define('SMS_GATEWAY_PORT', '8080');
 
 // Full gateway URL (don't modify this)

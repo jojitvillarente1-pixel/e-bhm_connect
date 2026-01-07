@@ -132,20 +132,23 @@ INSERT IGNORE INTO `wra_tracking` (`name`, `age`, `birthdate`, `is_nhts`, `compl
 
 -- =====================================================
 -- Inventory Categories (Sample categories)
+-- Note: Uses ON DUPLICATE KEY UPDATE since category_name has UNIQUE constraint
 -- =====================================================
-INSERT IGNORE INTO `inventory_categories` (`category_name`, `created_at`) VALUES
+INSERT INTO `inventory_categories` (`category_name`, `created_at`) VALUES
 ('Antibiotics', NOW()),
 ('Pain Relievers', NOW()),
 ('Vitamins & Supplements', NOW()),
 ('First Aid Supplies', NOW()),
 ('Maternal & Child Care', NOW()),
 ('Chronic Disease Meds', NOW()),
-('Emergency Supplies', NOW());
+('Emergency Supplies', NOW())
+ON DUPLICATE KEY UPDATE category_name = category_name;
 
 -- =====================================================
 -- Medication Inventory (Sample medicines)
+-- Note: Uses ON DUPLICATE KEY UPDATE since item_name has UNIQUE constraint
 -- =====================================================
-INSERT IGNORE INTO `medication_inventory` (`item_name`, `description`, `quantity_in_stock`, `unit`, `stock_alert_limit`, `expiry_date`) VALUES
+INSERT INTO `medication_inventory` (`item_name`, `description`, `quantity_in_stock`, `unit`, `stock_alert_limit`, `expiry_date`) VALUES
 ('Paracetamol 500mg', 'For fever and mild pain', 500, 'tablets', 50, '2025-12-31'),
 ('Amoxicillin 500mg', 'Antibiotic for bacterial infections', 200, 'capsules', 30, '2025-06-30'),
 ('Mefenamic Acid 500mg', 'Pain reliever', 300, 'tablets', 40, '2025-09-30'),
@@ -157,7 +160,9 @@ INSERT IGNORE INTO `medication_inventory` (`item_name`, `description`, `quantity
 ('Amlodipine 5mg', 'For high blood pressure', 200, 'tablets', 25, '2025-11-30'),
 ('ORS Sachets', 'Oral rehydration solution', 100, 'sachets', 20, '2026-01-31'),
 ('Bandages (Assorted)', 'First aid wound dressing', 50, 'packs', 10, '2027-12-31'),
-('Alcohol 70%', 'Antiseptic disinfectant', 30, 'bottles', 10, '2026-06-30');
+('Alcohol 70%', 'Antiseptic disinfectant', 30, 'bottles', 10, '2026-06-30')
+ON DUPLICATE KEY UPDATE item_name = item_name;
 
 -- Success message
-SELECT 'Health Records and Inventory seeder data inserted successfully! (Duplicates were ignored)' AS message;
+SELECT 'Health Records and Inventory seeder data inserted successfully! (Duplicates handled via ON DUPLICATE KEY)' AS message;
+
