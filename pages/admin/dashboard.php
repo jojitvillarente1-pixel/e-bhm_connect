@@ -43,6 +43,16 @@ try {
 } catch (Throwable $e) {
     error_log('Inventory chart error: ' . $e->getMessage());
 }
+// Ensure consistent structure so JS can safely access properties
+if (!is_array($inventoryChart) || !isset($inventoryChart['labels'])) {
+    error_log('[dashboard] inventoryChart missing or malformed — normalizing to empty dataset');
+    $inventoryChart = [
+        'labels' => [],
+        'quantities' => [],
+        'alert_levels' => [],
+        'colors' => [],
+    ];
+} 
 
 // Recent visits
 $recentVisits = [];
@@ -66,6 +76,14 @@ try {
     $visitsChart = get_visits_chart_data($pdo);
 } catch (Throwable $e) {
     error_log('Visits chart error: ' . $e->getMessage());
+}
+// Normalize visits chart structure
+if (!is_array($visitsChart) || !isset($visitsChart['labels'])) {
+    error_log('[dashboard] visitsChart missing or malformed — normalizing to empty dataset');
+    $visitsChart = [
+        'labels' => [],
+        'counts' => [],
+    ];
 }
 
 // Health Records Stats
